@@ -1,0 +1,26 @@
+# Local development override: hot reload, no Keycloak login (DEV_AUTH_BYPASS), sample-data collectors allowed.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# Only for your own machine: the API trusts every request as a platform admin.
+
+services:
+  api:
+    build:
+      target: development
+    environment:
+      APP_ENV: development
+      DEV_AUTH_BYPASS: "true"
+      ALLOW_MOCK_COLLECTORS: "false"
+    volumes:
+      - ./backend:/app
+      - filestore:/app/data
+
+  web:
+    build:
+      target: development
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_AUTH_DISABLED: "true"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next

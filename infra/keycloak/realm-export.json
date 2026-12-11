@@ -1,0 +1,107 @@
+{
+  "realm": "machgrc",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 900,
+  "roles": {
+    "realm": [
+      { "name": "super_admin", "description": "Platform operator (all tenants)" },
+      { "name": "admin", "description": "Tenant administrator" },
+      { "name": "compliance_manager", "description": "Manage compliance programs, assessments and deliverables" },
+      { "name": "control_owner", "description": "Owns controls; can import documents and evidence" },
+      { "name": "employee", "description": "Read access; policy acknowledgment and training" },
+      { "name": "executive", "description": "Read-only dashboards and reports" },
+      { "name": "auditor_internal", "description": "Internal audit, read-only plus findings" },
+      { "name": "auditor_external", "description": "External auditor (token portal only)" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "machgrc-web",
+      "name": "MachGRC Web App",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": ["http://localhost:3000/*"],
+      "webOrigins": ["http://localhost:3000"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      },
+      "defaultClientScopes": ["openid", "profile", "email", "roles"]
+    },
+    {
+      "clientId": "machgrc-api",
+      "name": "MachGRC API (service account)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${MACHGRC_API_CLIENT_SECRET}",
+      "directAccessGrantsEnabled": false,
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect",
+      "defaultClientScopes": ["openid", "profile", "email", "roles"]
+    }
+  ],
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "username": "admin@machgrc.local",
+      "email": "admin@machgrc.local",
+      "firstName": "Platform",
+      "lastName": "Admin",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "${MACHGRC_DEMO_PASSWORD}", "temporary": true }],
+      "realmRoles": ["super_admin"]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "username": "manager@machgrc.local",
+      "email": "manager@machgrc.local",
+      "firstName": "Compliance",
+      "lastName": "Manager",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "${MACHGRC_DEMO_PASSWORD}", "temporary": true }],
+      "realmRoles": ["compliance_manager"]
+    },
+    {
+      "username": "service-account-machgrc-api",
+      "enabled": true,
+      "serviceAccountClientId": "machgrc-api",
+      "clientRoles": { "realm-management": ["manage-users", "view-users", "query-users", "view-realm"] }
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "roles",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "true" },
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "multivalued": "true",
+            "claim.name": "realm_roles",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

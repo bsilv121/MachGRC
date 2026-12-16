@@ -288,7 +288,7 @@ POAM_COLUMNS = [
     ("POA&M Item #", 10), ("Security Requirement", 18), ("Requirement Title", 34), ("Weakness / Deficiency", 55),
     ("Point Value", 10), ("Responsible Entity / POC", 24), ("Resources Required", 30),
     ("Scheduled Completion", 16), ("Milestones with Completion Dates", 55), ("Weakness Identified By", 24),
-    ("Status", 14), ("Eligible for POA&M (CMMC L2)", 18), ("Comments", 40),
+    ("Status", 14), ("Eligible for POA&M (CMMC)", 18), ("Comments", 40),
 ]
 
 
@@ -361,6 +361,8 @@ def render_poam_xlsx(model: dict) -> bytes:
         "• CMMC Level 2: a conditional status requires a score of at least 88/110, no POA&M item worth more than 1 point "
         "(except SC.L2-3.13.11 when encryption is used but not FIPS-validated), and none of AC.L2-3.1.20, AC.L2-3.1.22, "
         "PE.L2-3.10.3, PE.L2-3.10.4, PE.L2-3.10.5 or CA.L2-3.12.4. All items must be closed within 180 days.",
+        "• CMMC Level 1 allows no POA&M at all: every practice must be met. A Level 1 plan is for internal tracking only.",
+        "• Items marked NO in the eligibility column are tracked for planning but cannot be relied on to secure a conditional status.",
         "• Verify these rules against the current 32 CFR 170.21 before relying on them for a submission.",
     ] + [f"• {c}" for c in model.get("caveats", [])]
     for i, line in enumerate(lines, start=1):

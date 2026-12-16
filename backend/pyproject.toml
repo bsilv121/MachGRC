@@ -1,6 +1,6 @@
 [project]
 name = "machgrc-api"
-version = "0.1.1a0"
+version = "0.1.2a0"
 description = "MachGRC agentic GRC platform API"
 requires-python = ">=3.12"
 dependencies = [

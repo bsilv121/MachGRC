@@ -209,7 +209,7 @@ def build_ssp_blocks(ctx: dict, include_suggestions: bool) -> list[dict]:
     open_gaps = [r for r in rows if r["effective_status"] in ("not_met", "partially_met", "not_assessed")]
     blocks.append({"t": "h1", "text": "Appendix B — Open Items (see POA&M)"})
     if ctx["kind"] == "cmmc_l1":
-        blocks.append({"t": "p", "text": "A POA&M is not permitted at CMMC Level 1; all practices must be met."})
+        blocks.append({"t": "p", "text": "CMMC Level 1 does not allow a POA&M; all practices must be met. An internal tracking plan can be generated from the Results page."})
     if open_gaps:
         blocks.append({"t": "bullets", "items": [f"{r['code']} — {r['title']} ({status_label(r['effective_status'])})" for r in open_gaps]})
     else:
@@ -234,6 +234,7 @@ def build_poam_model(ctx: dict, items: list[dict]) -> dict:
         "caveats": score["caveats"],
         "items": items,
         "sprs": score.get("sprs"),
+        "kind": ctx["kind"],
     }
 
 
@@ -249,6 +250,15 @@ def build_poam_blocks(model: dict) -> list[dict]:
              model["sprs_score"] if model["sprs_score"] is not None else f"{model['score_pct']}%"),
         ]},
     ]
+    ineligible = [i for i in open_items if i.get("poam_eligible") is False]
+    if model.get("kind") == "cmmc_l1":
+        blocks.append({"t": "callout", "level": "warn",
+                       "text": "CMMC Level 1 does not allow a POA&M: all 17 practices must be MET at assessment time. "
+                               "This plan is for internal tracking only and does not change the Level 1 determination."})
+    elif ineligible:
+        blocks.append({"t": "callout", "level": "warn",
+                       "text": f"{len(ineligible)} open item(s) are NOT eligible for a POA&M under the CMMC rules. They are "
+                               "tracked here for planning, but cannot be relied on to secure a conditional status."})
     sprs = model.get("sprs")
     if sprs:
         level = {"conditional": "info", "final": "info"}.get(sprs["level2_tier"], "warn")

@@ -207,16 +207,47 @@ async def test_full_cmmc_l2_assessment_scoring_and_deliverables(client, test_org
 
 
 @pytest.mark.asyncio
-async def test_level1_never_gets_a_poam_but_gets_pass_fail_score(client, test_org, seeded):
+async def test_level1_poam_can_be_generated_but_every_item_is_flagged_ineligible(client, test_org, seeded):
     fw = seeded["CMMC 2.0 Level 1"]
     await select(client, test_org, fw)
+
+    # nothing assessed yet -> there is simply nothing to plan (not a rule violation)
+    empty = await client.post(f"{base(test_org)}/deliverables", json={"kind": "poam", "framework_id": fw, "format": "pdf"})
+    assert empty.status_code == 409 and "no open gaps" in empty.json()["detail"].lower()
+
+    assessment = (await client.get(f"{base(test_org)}/compliance/frameworks/{fw}/assessment")).json()
+    reqs = [r for d in assessment["domains"] for r in d["requirements"]]
+    for req in reqs[:2]:
+        r = await client.put(f"{base(test_org)}/compliance/frameworks/{fw}/requirements/{req['requirement_id']}", json={"status": "not_met"})
+        assert r.status_code == 200
+
     poam = await client.get(f"{base(test_org)}/compliance/frameworks/{fw}/poam")
-    assert poam.status_code == 409 and "Level 1" in poam.json()["detail"]
-    export = await client.post(f"{base(test_org)}/deliverables", json={"kind": "poam", "framework_id": fw, "format": "pdf"})
-    assert export.status_code == 409
+    assert poam.status_code == 200
+    items = poam.json()["items"]
+    assert len(items) == 2 and all(i["poam_eligible"] is False for i in items)
+
+    exports = {}
+    for fmt in ("pdf", "docx", "xlsx", "csv"):
+        export = await client.post(f"{base(test_org)}/deliverables", json={"kind": "poam", "framework_id": fw, "format": fmt})
+        assert export.status_code == 201, export.text
+        exports[fmt] = export.json()["id"]
+
+    import io
+    from openpyxl import load_workbook
+
+    xlsx = await client.get(f"{base(test_org)}/deliverables/{exports['xlsx']}/download")
+    ws = load_workbook(io.BytesIO(xlsx.content))["POA&M"]
+    rows = list(ws.iter_rows(values_only=True))
+    header = next(r for r in rows if r and r[0] == "POA&M Item #")
+    col = header.index("Eligible for POA&M (CMMC)")
+    data_rows = [r for r in rows[rows.index(header) + 1:] if r and isinstance(r[0], int)]
+    assert len(data_rows) == 2 and all(str(r[col]).startswith("NO") for r in data_rows)
+    pdf = await client.get(f"{base(test_org)}/deliverables/{exports['pdf']}/download")
+    assert pdf.content.startswith(b"%PDF")
+
+    # generating a POA&M does not change the Level 1 determination
     score = (await client.get(f"{base(test_org)}/compliance/frameworks/{fw}/score")).json()
     assert score["method"] == "pass_fail" and not score["level1"]["all_met"] and len(score["level1"]["unmet"]) == 17
-
 
 @pytest.mark.asyncio
 async def test_deliverables_require_selected_framework_and_assessment(client, test_org, seeded):

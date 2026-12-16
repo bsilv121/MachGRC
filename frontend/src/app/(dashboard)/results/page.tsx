@@ -145,6 +145,7 @@ function GeneratorCard({
   frameworkId,
   formats,
   blockedReason,
+  notice,
   canWrite,
   showUnassessed,
   includeUnassessed,
@@ -161,6 +162,8 @@ function GeneratorCard({
   frameworkId: string;
   formats: string[];
   blockedReason?: string;
+  /** Advisory warning shown on the card; unlike blockedReason it does not disable generation. */
+  notice?: string;
   canWrite: boolean;
   showUnassessed?: boolean;
   includeUnassessed?: boolean;
@@ -219,6 +222,11 @@ function GeneratorCard({
       {blockedReason && (
         <Callout tone="danger" className="mt-3">
           {blockedReason}
+        </Callout>
+      )}
+      {notice && (
+        <Callout tone="warning" className="mt-3">
+          {notice}
         </Callout>
       )}
       {children}
@@ -478,7 +486,7 @@ function PoamPanel({
   includeUnassessed: boolean;
   canWrite: boolean;
 }) {
-  const poam = usePoam(orgId, frameworkId, { includeSuggestions, includeUnassessed, enabled: !isL1 });
+  const poam = usePoam(orgId, frameworkId, { includeSuggestions, includeUnassessed });
   const items = poam.data?.items ?? [];
 
   return (
@@ -490,13 +498,7 @@ function PoamPanel({
         </div>
         <span className="font-mono text-xs text-muted-foreground">{items.length} items</span>
       </div>
-      {isL1 ? (
-        <div className="p-4">
-          <Callout tone="danger" title="Not permitted for CMMC Level 1">
-            All 17 practices must be met at assessment time. A POA&amp;M is not allowed.
-          </Callout>
-        </div>
-      ) : !frameworkId ? (
+      {!frameworkId ? (
         <div className="p-4 text-sm text-muted-foreground">Select a framework to see its POA&amp;M items.</div>
       ) : poam.isLoading ? (
         <div className="space-y-2 p-4">
@@ -515,6 +517,16 @@ function PoamPanel({
           <EmptyState icon={ClipboardList} title="No POA&M items" description="There are no open gaps to track for this framework." />
         </div>
       ) : (
+        <>
+        {(isL1 || items.some((i) => i.poam_eligible === false)) && (
+          <div className="border-b p-4">
+            <Callout tone="warning" title="Some items are not eligible for a POA&amp;M">
+              {isL1
+                ? "CMMC Level 1 allows no POA&M, so these items cannot defer a requirement. They are tracked for internal planning only."
+                : "Items marked Not eligible cannot be relied on to secure a conditional Level 2 status. They are tracked here for planning."}
+            </Callout>
+          </div>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1100px] text-left text-sm">
             <thead>
@@ -523,7 +535,7 @@ function PoamPanel({
                 <th className="px-3 py-2 font-medium">Requirement</th>
                 <th className="px-3 py-2 font-medium">Weakness</th>
                 <th className="px-3 py-2 font-medium">Pts</th>
-                {isL2 && <th className="px-3 py-2 font-medium">POA&amp;M eligibility</th>}
+                {(isL1 || isL2) && <th className="px-3 py-2 font-medium">POA&amp;M eligibility</th>}
                 <th className="px-3 py-2 font-medium">Responsible</th>
                 <th className="px-3 py-2 font-medium">Scheduled completion</th>
                 <th className="px-3 py-2 font-medium">Status</th>
@@ -533,11 +545,12 @@ function PoamPanel({
             </thead>
             <tbody>
               {items.map((it) => (
-                <PoamRow key={it.id} item={it} orgId={orgId} showEligibility={isL2} canWrite={canWrite} />
+                <PoamRow key={it.id} item={it} orgId={orgId} showEligibility={isL1 || isL2} canWrite={canWrite} />
               ))}
             </tbody>
           </table>
         </div>
+        </>
       )}
     </section>
   );
@@ -786,7 +799,11 @@ function DeliverablesContent() {
               orgId={orgId}
               frameworkId={frameworkId}
               formats={formatsFor("poam")}
-              blockedReason={isL1 ? "Not permitted for CMMC Level 1 — all 17 practices must be met." : undefined}
+              notice={
+                isL1
+                  ? "CMMC Level 1 does not allow a POA&M — every practice must be met. You can still generate one for internal tracking; all items are marked not eligible."
+                  : undefined
+              }
               canWrite={canWrite}
               showUnassessed
               includeUnassessed={poamUnassessed}
@@ -821,7 +838,7 @@ function DeliverablesContent() {
                     </li>
                   </ul>
                   {sprs && !sprs.poam_allowed && (
-                    <div className="text-danger">A POA&amp;M cannot currently secure conditional status — see blockers in the assessment.</div>
+                    <div className="text-danger">A POA&amp;M cannot currently secure conditional status — see blockers in the assessment. You can still generate one for planning; ineligible items are flagged.</div>
                   )}
                 </div>
               )}

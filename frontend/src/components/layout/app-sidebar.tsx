@@ -165,7 +165,7 @@ export function AppSidebar() {
       <div className="border-t px-4 py-3">
         <div className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
           <span className="live-dot h-1.5 w-1.5 rounded-full bg-success" />
-          MachGRC v0.1.1-alpha
+          MachGRC v0.1.2-alpha
         </div>
       </div>
     </aside>

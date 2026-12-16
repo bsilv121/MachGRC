@@ -15,12 +15,12 @@ Every requirement has an **assessment status**: `met`, `partially_met`, `not_met
 * `CA.L2-3.12.4` (the SSP) carries no points, but without it the assessment cannot be scored: the result is flagged `scoreable: false`.
 * **Level 2 status**
   * *Final* — all 110 met (or N/A) and an SSP exists.
-  * *Conditional* — score ≥ 88, an SSP exists, and every unmet requirement is POA&M-eligible: point value ≤ 1 (or `SC.L2-3.13.11` when only partially met), and not one of `AC.L2-3.1.20`, `AC.L2-3.1.22`, `PE.L2-3.10.3`, `PE.L2-3.10.4`, `PE.L2-3.10.5`, `CA.L2-3.12.4`. Open items must close within 180 days.
+  * *Conditional* — score ≥ 88, an SSP exists, and every unmet requirement is POA&M-eligible: point value ≤ 1 (or `SC.L2-3.13.11` when only partially met), and not one of `AC.L2-3.1.20`, `AC.L2-3.1.22`, `PE.L2-3.10.3`, `PE.L2-3.10.4`, `PE.L2-3.10.5`, `CA.L2-3.12.4`. Open items must close within 180 days. MachGRC does not block POA&M generation for ineligible items: they are included, flagged "Not eligible", and listed in a separate table so you can plan for them, but they cannot secure a conditional status.
   * Otherwise *not eligible*, with the blocking requirements listed.
 
 ## CMMC 2.0 Level 1
 
-Pass/fail: all 17 practices must be met. A POA&M is **not** permitted, so MachGRC refuses to generate one.
+Pass/fail: all 17 practices must be met, and the CMMC rules allow **no** POA&M. MachGRC still lets you generate one for internal tracking: every item is flagged **not eligible**, every export says so, and it never changes the Level 1 determination.
 
 ## HIPAA, PCI DSS, ISO 27001, SOC 2 and custom frameworks
 

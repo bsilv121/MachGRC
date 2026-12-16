@@ -8,7 +8,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, NotFoundError
+from app.core.exceptions import NotFoundError
 from app.models.assessment import PoamItem
 from app.services import assessment_service, scoring_service
 
@@ -37,13 +37,13 @@ def _weakness_text(row: dict) -> str:
 
 
 async def ensure_applicable(db: AsyncSession, org_id: UUID, framework_id: UUID):
-    framework = await assessment_service.require_selected(db, org_id, framework_id)
-    if scoring_service.framework_kind(framework) == "cmmc_l1":
-        raise ConflictError(
-            "A POA&M is not permitted for CMMC Level 1: all 17 practices must be MET. "
-            "Remediate the gaps and re-assess instead."
-        )
-    return framework
+    """A POA&M can be built for any selected framework.
+
+    Eligibility under the CMMC rules is reported per item (``poam_eligible``) rather than enforced:
+    ineligible items are still tracked, and every export says they cannot be relied on to secure a
+    conditional Level 2 status (and that Level 1 allows no POA&M at all).
+    """
+    return await assessment_service.require_selected(db, org_id, framework_id)
 
 
 async def sync_poam(
@@ -102,7 +102,12 @@ async def sync_poam(
 
 
 def serialize_item(item: PoamItem, row: dict | None, kind: str) -> dict:
-    eligible = scoring_service.poam_eligible(row) if (row and kind == "cmmc_l2") else None
+    if kind == "cmmc_l1":
+        eligible = False  # Level 1 allows no POA&M: every practice must be met
+    elif row and kind == "cmmc_l2":
+        eligible = scoring_service.poam_eligible(row)
+    else:
+        eligible = None
     return {
         "id": item.id,
         "item_number": item.item_number,

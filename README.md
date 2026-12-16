@@ -1,6 +1,6 @@
 # MachGRC
 
-**Agentic GRC platform.** *(v0.1.1-alpha - pre-release; expect rough edges.)* Import your policies, procedures and evidence; MachGRC reads them (OCR included), maps them to the requirements of the frameworks you select, and produces the **SSP**, **POA&M** and **score report** — mapped to the right controls.
+**Agentic GRC platform.** *(v0.1.2-alpha - pre-release; expect rough edges.)* Import your policies, procedures and evidence; MachGRC reads them (OCR included), maps them to the requirements of the frameworks you select, and produces the **SSP**, **POA&M** and **score report** — mapped to the right controls.
 
 Built on the open-source [QuickTrust](https://github.com/rahuliitk/quicktrust) platform (AGPL-3.0). All of QuickTrust's modules are kept (controls, policies, risks, incidents, vendors, training, access reviews, monitoring, questionnaires, trust center, audits, AI agents, integrations); MachGRC adds document import, evidence mapping, assessment, scoring and deliverable generation, a new agent-console UI, and a set of security fixes (see [docs/security.md](docs/security.md)).
 
@@ -13,7 +13,7 @@ Built on the open-source [QuickTrust](https://github.com/rahuliitk/quicktrust) p
 | **Evidence mapping** | Each passage is scored against every requirement of the frameworks you selected (concept-aware keyword matching, explicit citation detection such as `AC.L2-3.1.1` or `§164.312(a)(1)`, optional LLM verification). Results are **suggestions** — a reviewer confirms them, and only then do they become evidence on the control |
 | **Assessment & scoring** | Per-requirement status (met / partially met / not met / N/A). CMMC L2 → **SPRS** (110 to −203) and Level 2 eligibility; CMMC L1 → pass/fail; others → weighted compliance %. Unassessed requirements are scored as *not met* |
 | **SSP** | System Security Plan built from your system profile, assessment statuses, implementation statements and linked evidence — DOCX / PDF / JSON |
-| **POA&M** | Generated from gaps with milestones and owners, CMMC eligibility rules applied (not generated for Level 1) — XLSX / CSV / PDF / DOCX / JSON |
+| **POA&M** | Generated from gaps with milestones and owners, CMMC eligibility is flagged per item (ineligible items are still tracked; Level 1 plans are marked internal-only) — XLSX / CSV / PDF / DOCX / JSON |
 | **Score report** | Summary, domain scores, SPRS deductions, open gaps, methodology — PDF / DOCX / JSON / CSV |
 | **UI** | Dark "agent console" interface (PentAGI / ARTEX style): mission-control dashboard, analysis pipeline log, mapping review queue, assessment workspace |
 

@@ -1,6 +1,6 @@
 {
   "name": "machgrc",
-  "version": "0.1.1-alpha",
+  "version": "0.1.2-alpha",
   "private": true,
   "description": "Open-source, agent-first GRC platform — fast, affordable compliance automation",
   "scripts": {

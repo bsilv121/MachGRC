@@ -641,8 +641,8 @@ export default function AssessmentWorkspacePage() {
               </Link>
             </Button>
             <Button asChild variant="outline" size="sm">
-              <Link href={`/deliverables?framework=${frameworkId}`}>
-                <FileText /> SSP · POA&amp;M · Score report
+              <Link href={`/results?framework=${frameworkId}`}>
+                <FileText /> Results
               </Link>
             </Button>
             <Button

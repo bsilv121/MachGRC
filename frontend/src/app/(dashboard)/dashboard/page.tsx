@@ -105,10 +105,10 @@ export default function DashboardPage() {
 
   const steps = [
     { done: hasFramework, title: "Select frameworks", body: "HIPAA, PCI DSS, ISO 27001, SOC 2, CMMC L1 / L2", href: "/assessments", icon: Shield },
-    { done: hasDocs, title: "Import documents", body: "Policies, procedures and evidence (PDF, DOCX, PNG, JPEG)", href: "/documents", icon: FolderInput },
+    { done: hasDocs, title: "Import policies & evidence", body: "PDF, DOCX, PNG or JPEG — imported on the Policies and Evidence pages", href: "/policies?tab=documents", icon: FolderInput },
     { done: hasConfirmed, title: "Review mappings", body: `${docs?.mappings.suggested ?? 0} suggestion(s) awaiting review`, href: "/mappings", icon: Link2 },
     { done: hasAssessed, title: "Assess requirements", body: "Mark each requirement met, partially met or not met", href: "/assessments", icon: Gauge },
-    { done: false, title: "Generate SSP · POA&M · score", body: "Export to DOCX, PDF and XLSX", href: "/deliverables", icon: FileOutput },
+    { done: false, title: "Generate results", body: "SSP, POA&M and score report — export to DOCX, PDF and XLSX", href: "/results", icon: FileOutput },
   ];
   const nextIndex = steps.findIndex((s) => !s.done);
 
@@ -124,7 +124,7 @@ export default function DashboardPage() {
               <Link href="/assessments">Frameworks</Link>
             </Button>
             <Button asChild>
-              <Link href="/documents">
+              <Link href="/policies?tab=documents">
                 <FolderInput /> Import documents
               </Link>
             </Button>
@@ -182,7 +182,7 @@ export default function DashboardPage() {
           <section>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">Document activity</h2>
-              <Link href="/documents" className="text-xs text-primary hover:underline">
+              <Link href="/policies?tab=documents" className="text-xs text-primary hover:underline">
                 View all
               </Link>
             </div>
@@ -208,7 +208,7 @@ export default function DashboardPage() {
               ) : (
                 <div className="px-4 py-10 text-center text-sm text-muted-foreground">
                   No documents imported yet.{" "}
-                  <Link href="/documents" className="text-primary hover:underline">
+                  <Link href="/policies?tab=documents" className="text-primary hover:underline">
                     Import your first policy or evidence file
                   </Link>
                   .

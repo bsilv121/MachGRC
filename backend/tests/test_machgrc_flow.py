@@ -299,3 +299,22 @@ async def test_overview_reports_selected_frameworks(client, test_org, seeded):
     l2 = next(f for f in data["frameworks"] if f["name"] == "CMMC 2.0 Level 2")
     assert l2["sprs"] == 110 - 313 and l2["level1_met"] is None
     assert data["documents"]["total"] == 0
+
+
+@pytest.mark.asyncio
+async def test_document_list_filters_by_one_or_several_types(client, test_org, seeded):
+    """The Policies page lists policy+procedure files and the Evidence page lists evidence+other."""
+    await select(client, test_org, seeded["CMMC 2.0 Level 2"])
+    await upload(client, test_org, "pol.docx", make_docx(POLICY), DOCX, doc_type="policy")
+    await upload(client, test_org, "proc.docx", make_docx(["Step 1: create the account. Step 2: review access."]), DOCX, doc_type="procedure")
+    await upload(client, test_org, "shot.png", make_png("MFA enforced"), "image/png", doc_type="evidence")
+    await upload(client, test_org, "misc.docx", make_docx(["Network diagram notes for the boundary."]), DOCX, doc_type="other")
+
+    async def names(types):
+        r = await client.get(f"{base(test_org)}/documents", params={"doc_type": types})
+        return sorted(d["filename"] for d in r.json()["items"])
+
+    assert await names("policy,procedure") == ["pol.docx", "proc.docx"]
+    assert await names("evidence,other") == ["misc.docx", "shot.png"]
+    assert await names("procedure") == ["proc.docx"]
+    assert len(await names("")) == 4

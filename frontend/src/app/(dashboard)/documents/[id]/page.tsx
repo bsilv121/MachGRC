@@ -32,6 +32,8 @@ import {
   errorMessage,
   formatBytes,
   formatDateTime,
+  libraryHref,
+  libraryLabel,
 } from "@/components/documents/utils";
 import { useOrgId } from "@/hooks/use-org-id";
 import {
@@ -77,7 +79,7 @@ export default function DocumentFlowPage() {
   if (doc.isError || !doc.data) {
     return (
       <div className="space-y-4">
-        <BackLink />
+        <BackLink docType={doc.data?.doc_type} />
         <div role="alert" className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
           {errorMessage(doc.error, "Document not found")}
         </div>
@@ -90,7 +92,7 @@ export default function DocumentFlowPage() {
 
   return (
     <div className="space-y-5">
-      <BackLink />
+      <BackLink docType={d.doc_type} />
       <DocumentHeader doc={d} orgId={orgId} role={role} />
       <PipelineStrip doc={d} />
 
@@ -156,13 +158,13 @@ export default function DocumentFlowPage() {
   );
 }
 
-function BackLink() {
+function BackLink({ docType }: { docType?: string | null }) {
   return (
     <Link
-      href="/documents"
+      href={libraryHref(docType)}
       className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-muted-foreground hover:text-primary"
     >
-      <ArrowLeft className="h-3.5 w-3.5" /> documents
+      <ArrowLeft className="h-3.5 w-3.5" /> {libraryLabel(docType)}
     </Link>
   );
 }
@@ -235,7 +237,7 @@ function DocumentHeader({ doc, orgId, role }: { doc: DocumentDetail; orgId: stri
     setError(null);
     try {
       await remove.mutateAsync(doc.id);
-      router.push("/documents");
+      router.push(libraryHref(doc.doc_type));
     } catch (e) {
       setError(errorMessage(e, "Could not delete document"));
     }

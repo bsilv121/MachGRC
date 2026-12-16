@@ -121,7 +121,8 @@ async def list_documents(
     if status:
         conditions.append(Document.status == status)
     if doc_type:
-        conditions.append(Document.doc_type == doc_type)
+        wanted = [t.strip() for t in doc_type.split(",") if t.strip()]
+        conditions.append(Document.doc_type.in_(wanted))
     if search:
         like = f"%{search.lower()}%"
         conditions.append(func.lower(Document.title).like(like) | func.lower(Document.filename).like(like))

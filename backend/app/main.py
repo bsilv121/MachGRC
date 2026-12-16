@@ -46,7 +46,7 @@ app = FastAPI(
     title=settings.APP_NAME,
     description="Agentic GRC platform: import evidence, map it to HIPAA / PCI DSS / ISO 27001 / SOC 2 / CMMC 2.0, "
     "then generate the SSP, POA&M and score reports.",
-    version="1.0.0",
+    version="0.1.1-alpha",
     lifespan=lifespan,
 )
 

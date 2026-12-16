@@ -32,7 +32,6 @@ import {
   GitBranch,
   Search,
   ShieldCheck,
-  FolderInput,
   Link2,
   Gauge,
   FileOutput,
@@ -58,15 +57,14 @@ interface NavItem {
 const navItems: NavItem[] = [
   // Mission control
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, section: "Mission Control" },
-  { href: "/documents", label: "Documents", icon: FolderInput, section: "Mission Control", allowedRoles: INTERNAL },
   { href: "/mappings", label: "Mapping Queue", icon: Link2, section: "Mission Control", allowedRoles: COMPLIANCE_ROLES, badge: "queue" },
   { href: "/assessments", label: "Assessments", icon: Gauge, section: "Mission Control", allowedRoles: EXECUTIVE_PLUS },
-  { href: "/deliverables", label: "SSP · POA&M · Scores", icon: FileOutput, section: "Mission Control", allowedRoles: EXECUTIVE_PLUS },
+  { href: "/results", label: "Results", icon: FileOutput, section: "Mission Control", allowedRoles: EXECUTIVE_PLUS },
   // Programme
   { href: "/frameworks", label: "Frameworks", icon: Shield, section: "Programme", allowedRoles: EXECUTIVE_PLUS },
   { href: "/controls", label: "Controls", icon: ListChecks, section: "Programme", allowedRoles: EXECUTIVE_PLUS },
   { href: "/evidence", label: "Evidence", icon: FileCheck, section: "Programme", allowedRoles: CONTRIBUTORS },
-  { href: "/policies", label: "Policies", icon: FileText, section: "Programme", allowedRoles: EXECUTIVE_PLUS },
+  { href: "/policies", label: "Policies", icon: FileText, section: "Programme", allowedRoles: [...EXECUTIVE_PLUS, "control_owner", "employee"] },
   { href: "/gap-analysis", label: "Gap Analysis", icon: GitBranch, section: "Programme", allowedRoles: COMPLIANCE_ROLES },
   { href: "/risks", label: "Risk Register", icon: AlertTriangle, section: "Programme", allowedRoles: EXECUTIVE_PLUS },
   // Operations
@@ -167,7 +165,7 @@ export function AppSidebar() {
       <div className="border-t px-4 py-3">
         <div className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
           <span className="live-dot h-1.5 w-1.5 rounded-full bg-success" />
-          MachGRC v1.0
+          MachGRC v0.1.1-alpha
         </div>
       </div>
     </aside>

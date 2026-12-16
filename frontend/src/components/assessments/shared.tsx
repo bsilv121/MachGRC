@@ -7,7 +7,7 @@ import type { AssessmentStatus } from "@/lib/machgrc-types";
 
 const WRITE_ROLES = new Set(["super_admin", "admin", "compliance_manager"]);
 
-/** Roles that may select frameworks, assess, accept suggestions, edit the POA&M / system profile, generate deliverables. */
+/** Roles that may select frameworks, assess, accept suggestions, edit the POA&M / system profile, generate results. */
 export function useCanWrite(): boolean {
   const { userInfo } = useAuth();
   return !!userInfo?.role && WRITE_ROLES.has(userInfo.role);

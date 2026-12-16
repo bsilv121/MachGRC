@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePolicies } from "@/hooks/use-api";
+import { LibraryTabs } from "@/components/documents/library-tabs";
 import { useOrgId } from "@/hooks/use-org-id";
 import { FileText, Plus, AlertTriangle } from "lucide-react";
 import type { PolicyStatus } from "@/lib/types";
@@ -28,6 +29,14 @@ const statusVariant: Record<string, "default" | "secondary" | "success" | "destr
 };
 
 export default function PoliciesPage() {
+  return (
+    <Suspense fallback={null}>
+      <LibraryTabs kind="policy" recordsLabel="Policy records" records={<PolicyRecords />} />
+    </Suspense>
+  );
+}
+
+function PolicyRecords() {
   const orgId = useOrgId();
   const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined);
   const { data, isLoading, error } = usePolicies(orgId, { status: statusFilter });

@@ -48,3 +48,15 @@ export function relativeTime(iso: string | null | undefined): string {
 export function errorMessage(e: unknown, fallback = "Something went wrong"): string {
   return e instanceof Error && e.message ? e.message : fallback;
 }
+
+/** Documents now live inside Policies (policy/procedure) and Evidence (evidence/other). */
+export const POLICY_DOC_TYPES = ["policy", "procedure"] as const;
+export const EVIDENCE_DOC_TYPES = ["evidence", "other"] as const;
+
+export function libraryHref(docType?: string | null): string {
+  return docType === "evidence" || docType === "other" ? "/evidence?tab=documents" : "/policies?tab=documents";
+}
+
+export function libraryLabel(docType?: string | null): string {
+  return docType === "evidence" || docType === "other" ? "evidence" : "policies";
+}

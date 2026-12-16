@@ -1,6 +1,6 @@
 # MachGRC
 
-**Agentic GRC platform.** Import your policies, procedures and evidence; MachGRC reads them (OCR included), maps them to the requirements of the frameworks you select, and produces the **SSP**, **POA&M** and **score report** — mapped to the right controls.
+**Agentic GRC platform.** *(v0.1.1-alpha - pre-release; expect rough edges.)* Import your policies, procedures and evidence; MachGRC reads them (OCR included), maps them to the requirements of the frameworks you select, and produces the **SSP**, **POA&M** and **score report** — mapped to the right controls.
 
 Built on the open-source [QuickTrust](https://github.com/rahuliitk/quicktrust) platform (AGPL-3.0). All of QuickTrust's modules are kept (controls, policies, risks, incidents, vendors, training, access reviews, monitoring, questionnaires, trust center, audits, AI agents, integrations); MachGRC adds document import, evidence mapping, assessment, scoring and deliverable generation, a new agent-console UI, and a set of security fixes (see [docs/security.md](docs/security.md)).
 
@@ -59,11 +59,11 @@ To link your own Keycloak user: `python -m seeds.bootstrap --org "Acme Defense" 
 ## How to use it
 
 1. **Assessments → select frameworks.** Selecting a framework creates one control per requirement.
-2. **Documents → import** policies, procedures and evidence. Watch the analysis log; each document gets a type, summary and mapping suggestions.
+2. **Policies / Evidence → imported files tab:** import policies and procedures (Policies page) and evidence files (Evidence page). Watch the analysis log; each file gets a type, summary and mapping suggestions.
 3. **Mapping Queue → confirm or reject** suggestions. Confirming creates evidence on the mapped control, with the file hash and excerpt.
 4. **Assessments → assess** each requirement (or accept the evidence-based suggestions you agree with) and write implementation statements.
 5. **System Profile** — describe the system boundary, roles and interconnections for the SSP.
-6. **Deliverables → generate** the SSP, POA&M and score report.
+6. **Results:** generate the SSP, POA&M and score report.
 
 ## Configuration
 

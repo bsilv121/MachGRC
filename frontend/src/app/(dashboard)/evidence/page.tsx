@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { Suspense, useState, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEvidence, useCreateEvidence, useUploadEvidence } from "@/hooks/use-api";
 import { useOrgId } from "@/hooks/use-org-id";
+import { LibraryTabs } from "@/components/documents/library-tabs";
 import {
   Shield,
   FileCheck,
@@ -52,6 +53,14 @@ const methodBadgeVariant: Record<string, "default" | "secondary" | "outline"> =
   };
 
 export default function EvidencePage() {
+  return (
+    <Suspense fallback={null}>
+      <LibraryTabs kind="evidence" recordsLabel="Evidence records" records={<EvidenceRecords />} />
+    </Suspense>
+  );
+}
+
+function EvidenceRecords() {
   const orgId = useOrgId();
   const [statusFilter, setStatusFilter] = useState<string | undefined>(
     undefined
